@@ -320,7 +320,7 @@
 
 
   (check-equal? (date-day (current-date))
-                (date-day (time-utc->date (add-duration (date->tixme-utc (days-ago 1)) (day-duration 1)))))
+                (date-day (time-utc->date (add-duration (date->time-utc (days-ago 1)) (day-duration 1)))))
   (check-equal? (date-hour (current-date))
                 (date-hour (time-utc->date (add-duration (date->time-utc (hours-ago 1)) (hour-duration 1)))))
 
@@ -331,7 +331,13 @@
                 (date->string (time-utc->date (make-time time-utc 0 (- (time-second (days-from-now/time 1)) 86400))) "~4"))
 
   (check-equal? (date-day (current-date))
-                (modulo (- (date-day (days-from-now 1)) 1) 7))
+                (let* ([dt (days-from-now 1)]
+                       [m (date-month dt)]
+                       [d (date-day dt)])
+                  (case m
+                    [(1 3 5 7 8 10 12) (modulo (- d 1) 31)]
+                    [(2 4 6 9 11) (modulo (- d 1) 30)]
+                    [else #f])))
   (check-equal? (date-hour (current-date))
                 (modulo (- (date-hour (hours-from-now 1)) 1) 24))
 
