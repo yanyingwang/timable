@@ -330,10 +330,28 @@
   (check-equal? (date->string (current-date) "~4")
                 (date->string (time-utc->date (make-time time-utc 0 (- (time-second (days-from-now/time 1)) 86400))) "~4"))
 
-  (check-equal? (date-day (current-date))
-                (- (date-day (days-from-now 1)) 1))
-  (check-equal? (date-hour (current-date))
-                (- (date-hour (hours-from-now 1)) 1))
+  (let* ([n 1]
+         [cdt (current-date)]
+         [cm (date-month cdt)]
+         [cd (date-day cdt)]
+         [dt (days-from-now n)]
+         [m (date-month dt)]
+         [d (date-day dt)])
+    (case cm
+      [(1 3 5 7 8 10 12)
+       (check-equal? n
+                     (modulo (- d cd) 31))]
+      [(2 4 6 9 11)
+       (check-equal? n
+                     (modulo (- d cd) 30))]
+      [else #f]))
+
+  (let ([n 1])
+    (check-equal? n
+                  (modulo (- (date-hour (hours-from-now n))
+                             (date-hour (current-date)))
+                          24)))
+
 
   ;; range?
   (check-true (time-in-range? (make-time time-utc 0 2)
